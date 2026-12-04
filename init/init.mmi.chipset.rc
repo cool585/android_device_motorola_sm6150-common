@@ -12,7 +12,7 @@ on post-fs
     chown cameraserver /mnt/vendor/persist/camera/mot_ledcal
 
 on early-init
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules exfat utags watchdogtest sensors_class mmi_annotate mmi_info tzlog_dump watchdog_cpu_ctx mmi_sys_temp
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules exfat utags sensors_class mmi_annotate mmi_info tzlog_dump watchdog_cpu_ctx mmi_sys_temp
 
 on early-init
     insmod /vendor/lib/modules/moto_f_usbnet.ko
@@ -38,10 +38,6 @@ on boot
     chmod 0660 /sys/class/i2c-adapter/i2c-7/7-002d/hsic_vdd
 
     start ufs_ffu
-
-# Set hub drive strength to +5%
-on property:ro.bootmode=normal
-   write /sys/module/usb3813_hub/parameters/boost_val 2
 
 service ufs_ffu /vendor/bin/ufs_ffu.sh
     user root

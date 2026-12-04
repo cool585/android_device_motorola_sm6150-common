@@ -140,13 +140,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 # Dalvik
 PRODUCT_PROPERTY_OVERRIDES += \
-    dalvik.vm.dex2oat64.enabled=true \
-    dalvik.vm.heapgrowthlimit=256m \
-    dalvik.vm.heapmaxfree=8m \
-    dalvik.vm.heapminfree=4m \
-    dalvik.vm.heapsize=512m \
-    dalvik.vm.heapstartsize=8m \
-    dalvik.vm.heaptargetutilization=0.75
+    dalvik.vm.dex2oat64.enabled=true
 
 # Disable Skia tracing by default
 PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
@@ -186,8 +180,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
     debug.sf.enable_gl_backpressure=1 \
     ro.opengles.version=196610 \
     ro.gfx.driver.1=com.qualcomm.qti.gpudrivers.sm6150.api30 \
-    vendor.display.enable_default_color_mode=1 \
-    vendor.gralloc.disable_ubwc=0
+    vendor.display.enable_default_color_mode=1
 
 PRODUCT_PROPERTY_OVERRIDES += \
     debug.sf.enable_hwc_vds=0
@@ -222,10 +215,10 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 # LMKd
 PRODUCT_PRODUCT_PROPERTIES += \
-    ro.lmk.thrashing_limit=200 \
-    ro.lmk.swap_free_low_percentage=10 \
-    ro.lmk.psi_partial_stall_ms=120 \
-    ro.lmk.swap_util_max=100 \
+    ro.lmk.thrashing_limit=100 \
+    ro.lmk.swap_free_low_percentage=15 \
+    ro.lmk.psi_partial_stall_ms=50 \
+    ro.lmk.swap_util_max=90 \
     ro.lmk.threshold_decay=30 \
     ro.lmk.thrashing_limit_decay=50 \
     ro.lmk.critical_upgrade=true \
