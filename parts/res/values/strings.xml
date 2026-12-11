@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="perf_profile_title">Performance profile</string>
+    <string name="perf_profile_summary">Choose between Battery, Balanced, and Performance modes</string>
+    <string name="perf_profile_battery">Battery</string>
+    <string name="perf_profile_balanced">Balanced</string>
+    <string name="perf_profile_performance">Performance</string>
+    <string name="fps_info_title">FPS Info</string>
+
+    <string-array name="perf_profile_entries">
+        <item>@string/perf_profile_battery</item>
+        <item>@string/perf_profile_balanced</item>
+        <item>@string/perf_profile_performance</item>
+    </string-array>
+
+    <string-array name="perf_profile_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+</resources>

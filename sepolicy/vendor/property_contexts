@@ -54,3 +54,6 @@ vendor.hw.touch.           u:object_r:vendor_mot_touch_prop:s0
 
 # Bluetooth
 persist.vendor.bt.a2dp.aac_whitelist            u:object_r:vendor_bluetooth_prop:s0
+
+# Performance profile
+persist.vendor.perf_profile    u:object_r:vendor_perf_profile_prop:s0
