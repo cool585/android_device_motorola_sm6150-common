@@ -1,20 +1,20 @@
 package org.lineageos.settings.parts;
 
 import android.os.Bundle;
+import android.preference.ListPreference;
+import android.preference.Preference;
+import android.preference.PreferenceFragment;
 
-import androidx.preference.ListPreference;
-import androidx.preference.Preference;
-import androidx.preference.PreferenceFragmentCompat;
-
-public class PerfProfileFragment extends PreferenceFragmentCompat
+public class PerfProfileFragment extends PreferenceFragment
         implements Preference.OnPreferenceChangeListener {
 
     private static final String KEY_PERF_PROFILE = "perf_profile";
 
     @Override
-    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
         addPreferencesFromResource(R.xml.perf_profile_settings);
-        ListPreference pref = findPreference(KEY_PERF_PROFILE);
+        ListPreference pref = (ListPreference) findPreference(KEY_PERF_PROFILE);
         if (pref != null) {
             pref.setValue(String.valueOf(PerfProfileUtils.getProfile()));
             pref.setOnPreferenceChangeListener(this);

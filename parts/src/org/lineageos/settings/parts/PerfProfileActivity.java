@@ -1,12 +1,11 @@
 package org.lineageos.settings.parts;
 
 import android.app.ActionBar;
+import android.app.Activity;
 import android.os.Bundle;
 import android.view.MenuItem;
 
-import androidx.fragment.app.FragmentActivity;
-
-public class PerfProfileActivity extends FragmentActivity {
+public class PerfProfileActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -16,7 +15,7 @@ public class PerfProfileActivity extends FragmentActivity {
             actionBar.setDisplayHomeAsUpEnabled(true);
         }
         if (savedInstanceState == null) {
-            getSupportFragmentManager()
+            getFragmentManager()
                     .beginTransaction()
                     .replace(android.R.id.content, new PerfProfileFragment())
                     .commit();
