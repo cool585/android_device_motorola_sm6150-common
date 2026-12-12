@@ -7,12 +7,14 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <application
+        android:icon="@drawable/ic_perf_profile"
         android:label="@string/perf_profile_title"
         android:theme="@android:style/Theme.DeviceDefault.Settings">
 
         <activity
             android:name=".PerfProfileActivity"
             android:exported="true"
+            android:icon="@drawable/ic_perf_profile"
             android:label="@string/perf_profile_title">
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
