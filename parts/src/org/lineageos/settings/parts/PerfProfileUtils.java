@@ -4,7 +4,7 @@ import android.content.Context;
 import android.os.SystemProperties;
 
 public final class PerfProfileUtils {
-    public static final String PROP_PERF_PROFILE = "persist.vendor.perf_profile";
+    public static final String PROP_PERF_PROFILE = "persist.sys.perf_profile";
     public static final int PROFILE_BATTERY = 0;
     public static final int PROFILE_BALANCED = 1;
     public static final int PROFILE_PERFORMANCE = 2;

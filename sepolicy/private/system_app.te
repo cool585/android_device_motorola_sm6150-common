@@ -1,1 +1,4 @@
 get_prop(system_app, vendor_persist_camera_prop);
+
+# Performance profile
+set_prop(system_app, system_perf_profile_prop)
