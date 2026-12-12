@@ -19,6 +19,7 @@ public class PerfProfileActivity extends Activity {
 
         String[] entries = getResources().getStringArray(R.array.perf_profile_entries);
         ListView listView = new ListView(this);
+        listView.setFitsSystemWindows(true);
         listView.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
         listView.setAdapter(new ArrayAdapter<>(
                 this, android.R.layout.simple_list_item_single_choice, entries));
