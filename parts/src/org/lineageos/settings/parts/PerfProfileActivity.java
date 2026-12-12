@@ -4,6 +4,8 @@ import android.app.ActionBar;
 import android.app.Activity;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
 
 public class PerfProfileActivity extends Activity {
 
@@ -14,12 +16,17 @@ public class PerfProfileActivity extends Activity {
         if (actionBar != null) {
             actionBar.setDisplayHomeAsUpEnabled(true);
         }
-        if (savedInstanceState == null) {
-            getFragmentManager()
-                    .beginTransaction()
-                    .replace(android.R.id.content, new PerfProfileFragment())
-                    .commit();
-        }
+
+        String[] entries = getResources().getStringArray(R.array.perf_profile_entries);
+        ListView listView = new ListView(this);
+        listView.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+        listView.setAdapter(new ArrayAdapter<>(
+                this, android.R.layout.simple_list_item_single_choice, entries));
+        listView.setItemChecked(PerfProfileUtils.getProfile(), true);
+        listView.setOnItemClickListener((parent, view, position, id) ->
+                PerfProfileUtils.setProfile(position));
+
+        setContentView(listView);
     }
 
     @Override
