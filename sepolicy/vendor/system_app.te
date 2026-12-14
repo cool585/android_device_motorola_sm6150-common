@@ -5,4 +5,17 @@ get_prop(system_app, vendor_fm_prop)
 allow system_app sysfs_zram:dir search;
 allow system_app sysfs_zram:file r_file_perms;
 
+# MotoParts FPS overlay reads the display measured_fps node to show
+# live refresh rate. The type is declared only in the vendor layer
+# (genfscon in vendor policy), so this grant must live vendor-side;
+# referencing it from sepolicy/private fails checkpolicy with
+# "unknown type" because system_ext policy cannot see vendor types.
+r_dir_file(system_app, vendor_sysfs_graphics)
+
+# Traversal: the sde-crtc-0 directory itself is sysfs_msm_subsys,
+# so search on the parent dir is required to reach measured_fps.
+# Without it the open fails EACCES even with the grant above
+# (verified on liber: readFps failed EACCES, no AVC on the file).
+allow system_app sysfs_msm_subsys:dir search;
+
 binder_call(system_app, hal_health_default)

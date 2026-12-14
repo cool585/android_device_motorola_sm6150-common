@@ -9,6 +9,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.WindowManager;
+import android.util.Log;
 import android.widget.TextView;
 
 import java.io.BufferedReader;
@@ -90,7 +91,10 @@ public class FpsInfoService extends Service {
                 }
                 return "FPS: " + line.trim();
             }
-        } catch (IOException | NumberFormatException ignored) {
+        } catch (IOException | NumberFormatException e) {
+            // Do not swallow: EACCES here means the sepolicy grant for
+            // vendor_sysfs_graphics is missing (overlay stuck at "--").
+            Log.w("MotoParts-FpsInfo", "readFps failed: " + e.getMessage());
         }
         return "FPS: --";
     }

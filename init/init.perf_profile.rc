@@ -1,0 +1,221 @@
+# MotoParts performance profile baseline (sm6150-common).
+#
+# Triggers are combined with vendor.setup.power=1 so this file always runs
+# after init.qcom.power.rc's boot_completed baseline, whether the persisted
+# profile predates or postdates boot. Runtime profile switches re-fire
+# because vendor.setup.power stays 1 for the life of the boot.
+#
+# Values are the intersection of liber/hanoip-safe nodes only. Device-
+# specific caps (GPU max_pwrlevel, cluster max freqs under libperfmgr
+# hints) are enforced by each device's powerhint.json LOW_POWER /
+# SUSTAINED_PERFORMANCE actions; see android_device_motorola_liber.
+# The QTI thermal HAL is never overridden here: scaling_max_freq /
+# max_pwrlevel caps can only lower what thermal throttling allows.
+#
+# On-device findings (liber, Dec 2026):
+# - libperfmgr owns scaling_{min,max}_freq and the bw_hwmon io_percent
+#   nodes: it restores DefaultIndex/reset values after every hint, so
+#   init writes to those nodes do not stick. They are omitted here;
+#   per-profile values for them live in powerhint.json actions.
+# - devfreq nodes are only reachable via /sys/class/devfreq/...;
+#   the /sys/devices/platform/soc/... alias used by init.qcom.power.rc
+#   accepts the shell write but does not alias on this kernel. Use
+#   the sysfs path verified on liber (symlinked to the same device).
+# - /sys/class/kgsl/kgsl-3d0/idle_timer/min_pwrlevel are owned by
+#   the GPU governor; init writes there are transient (observed
+#   reverting to 64/6). Kept only where harmless; real GPU floor
+#   comes from powerhint GPUMinFreq actions.
+
+# Battery (0): EAS on, no schedtune boost, lazy schedutil.
+# Freq caps themselves are enforced by the LOW_POWER actions in each
+# device's powerhint.json (HAL mode via battery saver); init writes
+# to scaling_*_freq are restored by libperfmgr and do not stick.
+on property:vendor.setup.power=1 && property:persist.sys.perf_profile=0
+    # schedutil: lazy ramp, no iowait boost
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/down_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/up_rate_limit_us 4000
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/down_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/iowait_boost_enable 0
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/iowait_boost_enable 0
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/hispeed_load 90
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/hispeed_load 90
+
+    # EAS migration thresholds (prefer little cluster)
+    write /proc/sys/kernel/sched_upmigrate 95
+    write /proc/sys/kernel/sched_downmigrate 75
+    write /proc/sys/kernel/sched_upmigrate_boosted 25
+    write /proc/sys/kernel/sched_downmigrate_boosted 25
+    write /proc/sys/kernel/sched_energy_aware 1
+
+    # schedtune: no boost anywhere
+    write /dev/stune/top-app/schedtune.boost 0
+    write /dev/stune/top-app/schedtune.prefer_idle 0
+    write /dev/stune/top-app/schedtune.prefer_high_cap 0
+    write /dev/stune/foreground/schedtune.boost 0
+    write /dev/stune/foreground/schedtune.prefer_idle 1
+
+    # GPU: short idle timer, rails/clocks gated
+    write /sys/class/kgsl/kgsl-3d0/idle_timer 40
+    write /sys/class/kgsl/kgsl-3d0/force_rail_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 0
+    write /sys/class/kgsl/kgsl-3d0/min_pwrlevel 7
+
+    # Bus devfreq (via /sys/class/devfreq, verified on liber):
+    # io_percent omitted -- libperfmgr owns it; sample_ms/min_freq
+    # are not hint-managed so the init baseline sticks.
+    write /sys/class/devfreq/soc:qcom,cpu-cpu-llcc-bw/bw_hwmon/sample_ms 10
+    write /sys/class/devfreq/soc:qcom,cpu-llcc-ddr-bw/bw_hwmon/sample_ms 10
+    write /sys/class/devfreq/soc:qcom,cpu-cpu-llcc-bw/min_freq 4577
+    write /sys/class/devfreq/soc:qcom,cpu-llcc-ddr-bw/min_freq 762
+
+    # L3 floors low (latency-tolerant)
+    write /sys/class/devfreq/soc:qcom,cpu0-cpu-l3-lat/min_freq 300000000
+    write /sys/class/devfreq/soc:qcom,cpu6-cpu-l3-lat/min_freq 300000000
+
+    # I/O + VM: defer writes, aggressive reclaim
+    write /sys/block/sda/queue/read_ahead_kb 128
+    write /sys/block/dm-0/queue/read_ahead_kb 128
+    write /sys/block/dm-1/queue/read_ahead_kb 128
+    write /sys/block/dm-2/queue/read_ahead_kb 128
+    write /sys/block/dm-3/queue/read_ahead_kb 128
+    write /sys/block/dm-4/queue/read_ahead_kb 128
+    write /sys/block/dm-5/queue/read_ahead_kb 128
+    write /sys/block/dm-6/queue/read_ahead_kb 128
+    write /sys/block/dm-7/queue/read_ahead_kb 128
+    write /sys/block/dm-8/queue/read_ahead_kb 128
+    write /sys/block/dm-9/queue/read_ahead_kb 128
+    write /proc/sys/vm/dirty_background_ratio 15
+    write /proc/sys/vm/swappiness 100
+    write /proc/sys/vm/vfs_cache_pressure 120
+
+    # Background work stays on gold cores, starved of I/O weight
+    write /dev/cpuset/background/cpus 4-5
+    write /dev/blkio/background/blkio.weight 100
+
+# Balanced (1): stock init.qcom.power.rc behavior, re-asserted so a
+# previous Battery/Performance session cannot leak state across profiles.
+on property:vendor.setup.power=1 && property:persist.sys.perf_profile=1
+    # schedutil: stock rate limits (matches init.qcom.power.rc early-init)
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/down_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/down_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/iowait_boost_enable 0
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/iowait_boost_enable 0
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/hispeed_load 85
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/hispeed_load 85
+
+    # EAS: stock migration thresholds
+    write /proc/sys/kernel/sched_upmigrate 85
+    write /proc/sys/kernel/sched_downmigrate 65
+    write /proc/sys/kernel/sched_upmigrate_boosted 25
+    write /proc/sys/kernel/sched_downmigrate_boosted 25
+    write /proc/sys/kernel/sched_energy_aware 1
+
+    # schedtune: stock (top-app boost 0, prefer idle; hints raise it)
+    write /dev/stune/top-app/schedtune.boost 0
+    write /dev/stune/top-app/schedtune.prefer_idle 1
+    write /dev/stune/top-app/schedtune.prefer_high_cap 0
+    write /dev/stune/foreground/schedtune.boost 0
+    write /dev/stune/foreground/schedtune.prefer_idle 1
+
+    # GPU: stock idle handling
+    write /sys/class/kgsl/kgsl-3d0/idle_timer 80
+    write /sys/class/kgsl/kgsl-3d0/force_rail_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 0
+    write /sys/class/kgsl/kgsl-3d0/min_pwrlevel 7
+
+    # Bus devfreq via /sys/class/devfreq (verified on liber)
+    write /sys/class/devfreq/soc:qcom,cpu-cpu-llcc-bw/bw_hwmon/sample_ms 4
+    write /sys/class/devfreq/soc:qcom,cpu-llcc-ddr-bw/bw_hwmon/sample_ms 4
+    write /sys/class/devfreq/soc:qcom,cpu-cpu-llcc-bw/min_freq 4577
+    write /sys/class/devfreq/soc:qcom,cpu-llcc-ddr-bw/min_freq 762
+
+    # L3 floors low (stock default)
+    write /sys/class/devfreq/soc:qcom,cpu0-cpu-l3-lat/min_freq 300000000
+    write /sys/class/devfreq/soc:qcom,cpu6-cpu-l3-lat/min_freq 300000000
+
+    # I/O + VM: stock runtime values
+    write /sys/block/sda/queue/read_ahead_kb 128
+    write /sys/block/dm-0/queue/read_ahead_kb 128
+    write /sys/block/dm-1/queue/read_ahead_kb 128
+    write /sys/block/dm-2/queue/read_ahead_kb 128
+    write /sys/block/dm-3/queue/read_ahead_kb 128
+    write /sys/block/dm-4/queue/read_ahead_kb 128
+    write /sys/block/dm-5/queue/read_ahead_kb 128
+    write /sys/block/dm-6/queue/read_ahead_kb 128
+    write /sys/block/dm-7/queue/read_ahead_kb 128
+    write /sys/block/dm-8/queue/read_ahead_kb 128
+    write /sys/block/dm-9/queue/read_ahead_kb 128
+    write /proc/sys/vm/dirty_background_ratio 10
+    write /proc/sys/vm/swappiness 60
+    write /proc/sys/vm/vfs_cache_pressure 100
+
+    write /dev/cpuset/background/cpus 4-5
+    write /dev/blkio/background/blkio.weight 200
+
+# Performance (2): uncapped freqs, eager schedutil, EAS off, GPU held on.
+# libperfmgr SUSTAINED_PERFORMANCE/EXPENSIVE_RENDERING actions (enabled
+# by MotoParts) layer on top; thermal HAL still throttles.
+on property:vendor.setup.power=1 && property:persist.sys.perf_profile=2
+    # schedutil: instant ramp-up, iowait boost on
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/up_rate_limit_us 0
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/down_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/up_rate_limit_us 0
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/down_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/iowait_boost_enable 1
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/iowait_boost_enable 1
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/hispeed_load 80
+    write /sys/devices/system/cpu/cpu6/cpufreq/schedutil/hispeed_load 80
+
+    # EAS off, aggressive up-migration to big cluster
+    write /proc/sys/kernel/sched_upmigrate 70
+    write /proc/sys/kernel/sched_downmigrate 50
+    write /proc/sys/kernel/sched_upmigrate_boosted 25
+    write /proc/sys/kernel/sched_downmigrate_boosted 25
+    write /proc/sys/kernel/sched_energy_aware 0
+
+    # schedtune: boost top-app/foreground (libperfmgr INTERACTION
+    # raises top-app further to 40 while this baseline is active)
+    write /dev/stune/top-app/schedtune.boost 10
+    write /dev/stune/top-app/schedtune.prefer_idle 1
+    write /dev/stune/top-app/schedtune.prefer_high_cap 1
+    write /dev/stune/foreground/schedtune.boost 10
+    write /dev/stune/foreground/schedtune.prefer_idle 1
+
+    # GPU: long idle timer, rails/clocks pinned (max_pwrlevel stays
+    # device-owned via powerhint.json SUSTAINED_PERFORMANCE actions)
+    write /sys/class/kgsl/kgsl-3d0/idle_timer 200
+    write /sys/class/kgsl/kgsl-3d0/force_rail_on 1
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 1
+    write /sys/class/kgsl/kgsl-3d0/min_pwrlevel 5
+
+    # Bus devfreq via /sys/class/devfreq (verified on liber)
+    write /sys/class/devfreq/soc:qcom,cpu-cpu-llcc-bw/bw_hwmon/sample_ms 4
+    write /sys/class/devfreq/soc:qcom,cpu-llcc-ddr-bw/bw_hwmon/sample_ms 4
+    write /sys/class/devfreq/soc:qcom,cpu-cpu-llcc-bw/min_freq 9155
+    write /sys/class/devfreq/soc:qcom,cpu-llcc-ddr-bw/min_freq 2597
+
+    # L3 floors raised for memory latency under load
+    write /sys/class/devfreq/soc:qcom,cpu0-cpu-l3-lat/min_freq 768000000
+    write /sys/class/devfreq/soc:qcom,cpu6-cpu-l3-lat/min_freq 768000000
+
+    # I/O + VM: peek ahead, keep pages resident
+    write /sys/block/sda/queue/read_ahead_kb 256
+    write /sys/block/dm-0/queue/read_ahead_kb 256
+    write /sys/block/dm-1/queue/read_ahead_kb 256
+    write /sys/block/dm-2/queue/read_ahead_kb 256
+    write /sys/block/dm-3/queue/read_ahead_kb 256
+    write /sys/block/dm-4/queue/read_ahead_kb 256
+    write /sys/block/dm-5/queue/read_ahead_kb 256
+    write /sys/block/dm-6/queue/read_ahead_kb 256
+    write /sys/block/dm-7/queue/read_ahead_kb 256
+    write /sys/block/dm-8/queue/read_ahead_kb 256
+    write /sys/block/dm-9/queue/read_ahead_kb 256
+    write /proc/sys/vm/dirty_background_ratio 5
+    write /proc/sys/vm/swappiness 30
+    write /proc/sys/vm/vfs_cache_pressure 50
+
+    write /dev/cpuset/background/cpus 0-5
+    write /dev/blkio/background/blkio.weight 400

@@ -354,6 +354,7 @@ PRODUCT_PACKAGES += \
 # Power
 PRODUCT_PACKAGES += \
     android.hardware.power-service.lineage-libperfmgr \
+    init.perf_profile.rc \
     MotoParts \
     libqti-perfd-client
 

@@ -15,8 +15,11 @@ public class PerfProfileTileService extends TileService {
     public void onClick() {
         super.onClick();
         int next = (PerfProfileUtils.getProfile() + 1) % 3;
-        PerfProfileUtils.setProfile(next);
+        PerfProfileUtils.setProfile(this, next);
         updateTile();
+        // Keep the Settings activity list in sync if it is open underneath.
+        requestListeningState(this,
+                new android.content.ComponentName(this, PerfProfileTileService.class));
     }
 
     private void updateTile() {

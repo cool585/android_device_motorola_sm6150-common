@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="motoparts_title">MotoParts</string>
+    <string name="motoparts_summary">Performance profile and display extras</string>
+    <string name="motoparts_display_header">Display</string>
     <string name="perf_profile_title">Performance profile</string>
     <string name="perf_profile_summary">Choose between Battery, Balanced, and Performance modes</string>
     <string name="perf_profile_battery">Battery</string>
     <string name="perf_profile_balanced">Balanced</string>
     <string name="perf_profile_performance">Performance</string>
+    <string name="battery_saver_title">Battery saver with Battery profile</string>
+    <string name="battery_saver_summary">Also enable system Battery saver (disables blur; FPS overlay may stop). Performance caps apply either way.</string>
+    <string name="sustained_title">Sustained Performance</string>
+    <string name="sustained_summary">Steady capped clocks for long sessions; disables burst boosts, so UI may feel slower. Off = full burst performance.</string>
     <string name="fps_info_title">FPS Info</string>
+    <string name="fps_info_summary">Show a live FPS overlay on screen</string>
 
     <string-array name="perf_profile_entries">
         <item>@string/perf_profile_battery</item>

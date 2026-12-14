@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/motoparts_title">
+
+    <PreferenceCategory
+        android:key="perf_profile_category"
+        android:title="@string/perf_profile_title">
+
+        <ListPreference
+            android:key="perf_profile"
+            android:title="@string/perf_profile_title"
+            android:summary="%s"
+            android:entries="@array/perf_profile_entries"
+            android:entryValues="@array/perf_profile_values"
+            android:defaultValue="1"
+            android:dialogTitle="@string/perf_profile_title"
+            android:icon="@drawable/ic_perf_profile" />
+
+        <SwitchPreferenceCompat
+            android:key="battery_saver_with_profile"
+            android:title="@string/battery_saver_title"
+            android:summary="@string/battery_saver_summary"
+            android:defaultValue="false" />
+
+        <SwitchPreferenceCompat
+            android:key="sustained_performance"
+            android:title="@string/sustained_title"
+            android:summary="@string/sustained_summary"
+            android:defaultValue="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="display_category"
+        android:title="@string/motoparts_display_header">
+
+        <SwitchPreferenceCompat
+            android:key="fps_info_enabled"
+            android:title="@string/fps_info_title"
+            android:summary="@string/fps_info_summary"
+            android:defaultValue="false"
+            android:icon="@drawable/ic_fps_info" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>
