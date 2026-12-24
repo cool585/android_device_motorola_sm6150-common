@@ -219,6 +219,9 @@ endif
 
 $(call soong_config_set,libinit,vendor_init_lib,//$(LOCAL_PATH):libinit_sm6150)
 
+# Configstore
+PRODUCT_PACKAGES += \
+    disable_configstore
 
 # Dependencies
 PRODUCT_PACKAGES += \
